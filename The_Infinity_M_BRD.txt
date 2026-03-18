@@ -1,0 +1,326 @@
+# Business Requirements Document (BRD)
+
+## Project Title
+
+**The Infinity M**
+
+---
+
+## 1. Project Overview
+
+**The Infinity M** is a web-based platform designed to showcase categorized software products (e.g., SaaS, Healthcare, Entertainment). Users can explore products, view details, and get redirected to external product websites. The platform also supports online payments via integrated payment gateways.
+
+---
+
+## 2. Objectives
+
+* Provide a categorized software discovery platform
+* Redirect users to external product websites
+* Enable monetization through payment gateway integration
+* Allow admins to manage products and categories easily
+* Maintain a clean, modern UI experience
+
+---
+
+## 3. Scope
+
+### 3.1 In Scope
+
+* Public website pages
+* Product redirection system
+* Payment gateway integration (PhonePe Business + others)
+* Admin dashboard
+* Product management system
+
+### 3.2 Out of Scope (Initial Phase)
+
+* Subscription billing system
+* Multi-vendor onboarding
+* Advanced analytics
+
+---
+
+## 4. User Roles
+
+### 4.1 Visitor (Public User)
+
+* Browse categories
+* View software products
+* Click and get redirected to product websites
+* Make payments (if required for premium access or listing)
+
+### 4.2 Admin
+
+* Manage products
+* Add/update product URLs
+* Upload images and descriptions
+* Track product listings
+
+---
+
+## 5. Functional Requirements
+
+---
+
+### 5.1 Public Website
+
+#### 5.1.1 Landing Page
+
+* Highlight categories like SaaS, Healthcare, Entertainment
+* Featured software products
+* Navigation to key sections
+
+---
+
+#### 5.1.2 About Us
+
+* Company overview
+* Vision and mission
+
+---
+
+#### 5.1.3 Product Category Page (Card View)
+
+* Display products as **cards**
+
+* Each card includes:
+
+  * Product image
+  * Product name
+  * Short description
+  * Category
+
+* Categories include:
+
+  * SaaS
+  * Healthcare
+  * Entertainment
+  * (Expandable)
+
+---
+
+#### 5.1.4 Product Card Click Behavior
+
+* On clicking a product card:
+
+  * Redirect user to the **external product website (URL stored in DB)**
+  * Optional: open in new tab
+
+---
+
+#### 5.1.5 Our Journey
+
+* Timeline-based company growth
+* Milestones
+
+---
+
+#### 5.1.6 Contact Us
+
+* Contact form
+* Business email and phone
+
+---
+
+### 5.2 Authentication
+
+#### 5.2.1 Login
+
+* Email/password login
+* Admin access control
+
+#### 5.2.2 Signup
+
+* User registration (optional for payments or future features)
+
+---
+
+### 5.3 Payment Gateway Integration
+
+#### 5.3.1 Supported Gateways
+
+* **PhonePe Business**
+* Optional: Razorpay / Stripe (future-ready)
+
+#### 5.3.2 Payment Use Cases
+
+* Featured product listing
+* Premium placement
+* Subscription (future enhancement)
+
+#### 5.3.3 Payment Flow
+
+1. User selects a paid feature
+2. Redirect to payment gateway
+3. Payment success/failure handling
+4. Store transaction details
+
+---
+
+### 5.4 Admin Dashboard
+
+#### 5.4.1 Dashboard Overview
+
+* Total products
+* Category distribution
+* Payment summary (optional)
+
+---
+
+#### 5.4.2 Add Product
+
+Admin can add:
+
+* Product Name
+* Description
+* Category
+* **Product Website URL (IMPORTANT)**
+* Image upload
+* Price (if monetized listing)
+* Stock (optional, if needed)
+
+---
+
+#### 5.4.3 Product List (Grid View)
+
+* Display all products
+* Show:
+
+  * Image
+  * Name
+  * Category
+  * URL
+* Actions:
+
+  * Edit
+  * Delete
+
+---
+
+## 6. Non-Functional Requirements
+
+### Performance
+
+* Fast loading (<3 sec)
+* Optimized images
+
+### Security
+
+* Secure payment handling
+* API validation
+* HTTPS required
+
+### Scalability
+
+* Modular API design
+* Easy category expansion
+
+### Usability
+
+* Responsive UI
+* Simple navigation
+
+---
+
+## 7. Technology Stack
+
+### Frontend
+
+* Next.js
+
+### Backend
+
+* Python (Flask REST API)
+
+### Database
+
+* MySQL (SQLAlchemy ORM)
+
+### Payment Integration
+
+* PhonePe Business API
+* Razorpay (optional backup)
+
+### Hosting
+
+* Frontend: Vercel
+* Backend: Render / Railway
+* Database: Free MySQL hosting
+
+---
+
+## 8. System Architecture
+
+* Next.js → Calls Flask APIs
+* Flask → Handles logic & payment integration
+* MySQL → Stores products & transactions
+* Payment Gateway → External secure processing
+
+---
+
+## 9. Data Requirements
+
+### Product Table
+
+* product_id
+* name
+* description
+* category
+* **website_url**
+* image
+* created_at
+* updated_at
+
+---
+
+### Transactions Table
+
+* transaction_id
+* user_id
+* product_id
+* amount
+* payment_status
+* payment_gateway
+* created_at
+
+---
+
+## 10. Assumptions
+
+* Products are external platforms (not sold directly)
+* Payment is for platform services (listing/promotion)
+* Admin manages all product entries
+
+---
+
+## 11. Constraints
+
+* Free hosting limitations
+* Payment gateway approval required
+* External site reliability not controlled
+
+---
+
+## 12. Future Enhancements
+
+* Affiliate tracking links
+* Click analytics (track redirects)
+* Subscription model
+* User dashboard
+* Reviews & ratings
+
+---
+
+## 13. Success Metrics
+
+* Number of product clicks (redirects)
+* Conversion via payments
+* User engagement
+* Platform performance
+
+---
+
+## 14. Conclusion
+
+The Infinity M evolves into a **software discovery and redirection platform** with monetization capabilities via payment gateways. It bridges users with external software solutions while enabling business growth through premium listings.
+

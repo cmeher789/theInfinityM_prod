@@ -1,0 +1,110 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Set Up Project Structure and Database",
+      "description": "Initialize Next.js frontend and Flask backend with MySQL database schema",
+      "status": "pending",
+      "dependencies": [],
+      "priority": "high",
+      "details": "Create Next.js project with TypeScript, set up Flask backend with SQLAlchemy, create MySQL database with Product and Transaction tables as specified in the PRD. Set up proper folder structure for both frontend and backend. Configure environment variables and basic configuration files.",
+      "testStrategy": "Verify both servers start successfully, database connection works, and basic API health check returns 200."
+    },
+    {
+      "id": 2,
+      "title": "Implement Database Models and API Endpoints",
+      "description": "Create Product and Transaction models with CRUD operations",
+      "status": "pending",
+      "dependencies": [1],
+      "priority": "high",
+      "details": "Implement SQLAlchemy models for Product (id, name, description, category, website_url, image, created_at, updated_at) and Transaction (id, user_id, product_id, amount, payment_status, payment_gateway, created_at) tables. Create REST API endpoints for: GET/POST/PUT/DELETE products, GET transactions. Include proper validation and error handling.",
+      "testStrategy": "Test all CRUD operations via API endpoints using Postman or curl. Verify data persistence and proper error responses."
+    },
+    {
+      "id": 3,
+      "title": "Create Homepage and Navigation",
+      "description": "Build responsive homepage with categories, featured products, and navigation",
+      "status": "pending",
+      "dependencies": [2],
+      "priority": "high",
+      "details": "Design and implement the main landing page using Next.js with responsive UI components. Include navigation header, hero section, category cards, featured products grid. Use Tailwind CSS for styling. Implement proper SEO metadata and optimize for <3 second load times.",
+      "testStrategy": "Test responsiveness across devices, verify load time <3 seconds, check SEO metadata, and ensure all navigation links work."
+    },
+    {
+      "id": 4,
+      "title": "Build Category and Product Listing Pages",
+      "description": "Create category pages with product cards showing image, name, description",
+      "status": "pending",
+      "dependencies": [3],
+      "priority": "high",
+      "details": "Implement category listing pages with product cards layout. Each card should display product image, name, description, and click-to-redirect functionality. Include search and filtering capabilities. Use dynamic routing for categories. Implement pagination for better performance.",
+      "testStrategy": "Test category navigation, product card rendering, search functionality, and verify external redirects work correctly."
+    },
+    {
+      "id": 5,
+      "title": "Implement Admin Authentication System",
+      "description": "Create admin login functionality with session management",
+      "status": "pending",
+      "dependencies": [2],
+      "priority": "high",
+      "details": "Implement admin authentication using Flask-Login or JWT tokens. Create login form, session management, and protected routes. Set up password hashing with bcrypt. Include 'remember me' functionality and secure logout. Consider adding basic signup if specified.",
+      "testStrategy": "Test login with valid/invalid credentials, session persistence, protected route access, and proper logout functionality."
+    },
+    {
+      "id": 6,
+      "title": "Build Admin Dashboard for Product Management",
+      "description": "Create admin interface for adding, editing, and managing products",
+      "status": "pending",
+      "dependencies": [5],
+      "priority": "high",
+      "details": "Design admin dashboard with overview statistics, product management interface. Include forms for adding new products (name, description, category, URL, image upload, price). Implement edit and delete functionality. Add data tables for product listings with sorting and pagination.",
+      "testStrategy": "Test all CRUD operations through admin interface, file upload functionality, and verify data integrity."
+    },
+    {
+      "id": 7,
+      "title": "Integrate Payment Gateway (PhonePe Primary)",
+      "description": "Implement PhonePe Business payment integration with transaction handling",
+      "status": "pending",
+      "dependencies": [2],
+      "priority": "high",
+      "details": "Integrate PhonePe Business API for payment processing. Implement payment flow: feature selection, payment initiation, callback handling, success/failure pages. Store transaction data in database. Include proper error handling and payment status tracking. Set up webhook for payment confirmations.",
+      "testStrategy": "Test end-to-end payment flow with test credentials, verify transaction storage, and test webhook handling."
+    },
+    {
+      "id": 8,
+      "title": "Create Static Pages (About, Journey, Contact)",
+      "description": "Build About Us, Our Journey timeline, and Contact Us pages",
+      "status": "pending",
+      "dependencies": [3],
+      "priority": "medium",
+      "details": "Create static content pages using Next.js. About Us page with company information, Our Journey page with timeline component, Contact Us page with contact form and information. Ensure consistent styling and responsive design. Implement form submission for contact page.",
+      "testStrategy": "Verify all pages render correctly, timeline component works, and contact form submission functions properly."
+    },
+    {
+      "id": 9,
+      "title": "Implement Security and Validation",
+      "description": "Add HTTPS, input validation, and security measures",
+      "status": "pending",
+      "dependencies": [6, 7],
+      "priority": "high",
+      "details": "Implement comprehensive input validation on both frontend and backend. Add CSRF protection, rate limiting, and SQL injection prevention. Configure HTTPS, security headers, and implement proper CORS policies. Add environment-based configuration for security settings.",
+      "testStrategy": "Run security tests, verify HTTPS enforcement, test input validation with malicious inputs, and check CORS functionality."
+    },
+    {
+      "id": 10,
+      "title": "Deploy and Configure Production Environment",
+      "description": "Deploy frontend to Vercel and backend to Render/Railway with production database",
+      "status": "pending",
+      "dependencies": [9],
+      "priority": "medium",
+      "details": "Deploy Next.js frontend to Vercel with proper build configuration and environment variables. Deploy Flask backend to Render or Railway with production MySQL database. Configure domain, SSL certificates, environment variables, and monitoring. Set up CI/CD pipeline if applicable.",
+      "testStrategy": "Verify production deployment works, all features function correctly, database connectivity, payment integration, and performance meets <3 second load requirement."
+    }
+  ],
+  "metadata": {
+    "projectName": "The Infinity M",
+    "totalTasks": 10,
+    "sourceFile": ".taskmaster/docs/The_Infinity_M_PRD.md",
+    "generatedAt": "2026-03-19T21:02:00.000Z"
+  }
+}
