@@ -19,13 +19,21 @@ def create_app():
     # Basic configuration
     app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'super-secret-key')
+    secret_key = os.getenv('SECRET_KEY')
+    if not secret_key:
+        raise RuntimeError('SECRET_KEY must be set in the environment')
+    app.config['SECRET_KEY'] = secret_key
 
     # Initialise extensions
     db.init_app(app)
     migrate.init_app(app, db)
     # Import models so that Flask-Migrate can detect tables
     from . import models
+    
+    # Automatically create tables on startup
+    with app.app_context():
+        db.create_all()
+
     CORS(app, resources={r"/api/*": {"origins": "*"}})  # Adjust origins in production
 
     # Register blueprints (routes)

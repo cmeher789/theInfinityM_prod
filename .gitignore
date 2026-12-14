@@ -30,3 +30,17 @@ venv/
 # tasks.json
 # tasks/ 
 .env
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Frontend build output
+frontend/dist/
+
+# SSH keys - never commit
+gitkey
+gitkey.pub
+*.pem
+id_rsa*
+id_ed25519*
