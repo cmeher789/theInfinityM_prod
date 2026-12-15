@@ -233,11 +233,25 @@ def exam_start():
             if cur.fetchone():
                 return jsonify({'error': 'Already passed'}), 403
 
+            n = cfg['questions_per_exam']
+            # Distribute evenly: basic ~34%, intermediate ~33%, advanced ~33%
+            n_basic = (n + 2) // 3
+            n_inter = (n + 1) // 3
+            n_adv   = n - n_basic - n_inter
             question_ids = []
-            for level, count in [('basic', 7), ('intermediate', 7), ('advanced', 6)]:
+            for level, count in [('basic', n_basic), ('intermediate', n_inter), ('advanced', n_adv)]:
                 cur.execute(
                     'SELECT id FROM questions WHERE level = %s AND is_active = 1 ORDER BY RAND() LIMIT %s',
                     (level, count)
+                )
+                question_ids.extend([r['id'] for r in cur.fetchall()])
+            # Fill any shortfall from whichever level has extras
+            if len(question_ids) < n:
+                got = set(question_ids)
+                fmt2 = ','.join(['%s'] * len(got)) if got else '0'
+                cur.execute(
+                    f'SELECT id FROM questions WHERE is_active=1 AND id NOT IN ({fmt2}) ORDER BY RAND() LIMIT %s',
+                    (*got, n - len(question_ids))
                 )
                 question_ids.extend([r['id'] for r in cur.fetchall()])
 
@@ -351,8 +365,8 @@ def exam_submit():
             cfg = cur.fetchone()
 
             score = sum(1 for qid in question_ids if str(answers.get(str(qid))) == answer_map.get(str(qid)))
-            total = cfg['questions_per_exam']
-            percentage = round((score / total) * 100, 2)
+            total = len(question_ids)  # actual questions in this attempt
+            percentage = round((score / total) * 100, 2) if total else 0
             passed = 1 if percentage >= cfg['pass_percentage'] else 0
 
             cur.execute(
