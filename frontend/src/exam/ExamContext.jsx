@@ -1,33 +1,23 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useCallback } from 'react';
 import axios from 'axios';
 
 const ExamContext = createContext(null);
 
 export function ExamProvider({ children }) {
-  const [examToken, setExamToken] = useState(() => localStorage.getItem('exam_token'));
-  const [examUser, setExamUser] = useState(null);
-
+  // Reuse the main app's token — no separate exam login needed
   const examApi = useCallback((config) => {
+    const token = localStorage.getItem('token');
     return axios({
       ...config,
-      headers: { ...(config.headers || {}), 'X-Exam-Token': examToken },
+      headers: {
+        ...(config.headers || {}),
+        Authorization: token ? `Bearer ${token}` : '',
+      },
     });
-  }, [examToken]);
-
-  const login = useCallback((token, user) => {
-    localStorage.setItem('exam_token', token);
-    setExamToken(token);
-    setExamUser(user);
-  }, []);
-
-  const logout = useCallback(() => {
-    localStorage.removeItem('exam_token');
-    setExamToken(null);
-    setExamUser(null);
   }, []);
 
   return (
-    <ExamContext.Provider value={{ examToken, examUser, setExamUser, examApi, login, logout }}>
+    <ExamContext.Provider value={{ examApi }}>
       {children}
     </ExamContext.Provider>
   );

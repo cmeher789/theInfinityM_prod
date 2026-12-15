@@ -2,7 +2,6 @@ import os
 import json
 import random
 import string
-from datetime import datetime, timezone
 from functools import wraps
 
 import bcrypt
@@ -16,7 +15,6 @@ load_dotenv()
 
 exam_bp = Blueprint('exam', __name__)
 
-EXAM_JWT_SECRET = os.getenv('EXAM_JWT_SECRET', 'infinitym_exam_secret_2026')
 EXAM_DB = {
     'host': 'localhost',
     'user': 'root',
@@ -26,24 +24,84 @@ EXAM_DB = {
     'cursorclass': pymysql.cursors.DictCursor,
 }
 
+MAIN_DB = {
+    'host': 'localhost',
+    'user': 'root',
+    'password': os.getenv('DB_PASSWORD', 'Password#5'),
+    'database': 'infinity',
+    'charset': 'utf8mb4',
+    'cursorclass': pymysql.cursors.DictCursor,
+}
+
 
 def get_exam_db():
     return pymysql.connect(**EXAM_DB)
 
 
-def exam_token_required(f):
+def get_main_db():
+    return pymysql.connect(**MAIN_DB)
+
+
+def _decode_main_token():
+    """Decode the main app's Bearer token and return payload or None."""
+    auth = request.headers.get('Authorization', '')
+    if not auth.startswith('Bearer '):
+        return None
+    token = auth.split(' ', 1)[1]
+    secret = os.getenv('SECRET_KEY') or os.getenv('JWT_SECRET')
+    if not secret:
+        return None
+    try:
+        return jwt.decode(token, secret, algorithms=['HS256'])
+    except jwt.InvalidTokenError:
+        return None
+
+
+def _provision_exam_user(main_user_id, email, full_name, role):
+    """Ensure a matching record exists in infinitym_exam.users, return exam user id."""
+    conn = get_exam_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute('SELECT id FROM users WHERE email = %s', (email,))
+            row = cur.fetchone()
+            if row:
+                return row['id']
+            # Map main app role: admin stays admin, everything else is user
+            exam_role = 'admin' if role == 'admin' else 'user'
+            dummy_hash = bcrypt.hashpw(os.urandom(16), bcrypt.gensalt()).decode()
+            cur.execute(
+                'INSERT INTO users (full_name, email, phone, password_hash, program, role) VALUES (%s,%s,%s,%s,%s,%s)',
+                (full_name or email.split('@')[0], email, '', dummy_hash, 'The Infinity M', exam_role)
+            )
+            conn.commit()
+            return cur.lastrowid
+    finally:
+        conn.close()
+
+
+def exam_login_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        token = request.headers.get('X-Exam-Token')
-        if not token:
-            return jsonify({'error': 'Exam token required'}), 401
+        payload = _decode_main_token()
+        if not payload:
+            return jsonify({'error': 'Authentication required. Please log in to the main app.'}), 401
+        # Fetch full name + email from main DB
+        conn = get_main_db()
         try:
-            payload = jwt.decode(token, EXAM_JWT_SECRET, algorithms=['HS256'])
-            g.exam_user = payload
-        except jwt.ExpiredSignatureError:
-            return jsonify({'error': 'Token expired'}), 401
-        except jwt.InvalidTokenError:
-            return jsonify({'error': 'Invalid token'}), 401
+            with conn.cursor() as cur:
+                cur.execute('SELECT id, email, full_name, role FROM users WHERE id = %s', (payload['sub'],))
+                main_user = cur.fetchone()
+        finally:
+            conn.close()
+        if not main_user:
+            return jsonify({'error': 'User not found'}), 401
+        exam_id = _provision_exam_user(
+            main_user['id'], main_user['email'],
+            main_user['full_name'], main_user['role']
+        )
+        g.exam_user_id = exam_id
+        g.exam_role = 'admin' if main_user['role'] == 'admin' else 'user'
+        g.main_user = main_user
         return f(*args, **kwargs)
     return decorated
 
@@ -51,97 +109,45 @@ def exam_token_required(f):
 def exam_admin_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        token = request.headers.get('X-Exam-Token')
-        if not token:
-            return jsonify({'error': 'Exam token required'}), 401
+        payload = _decode_main_token()
+        if not payload:
+            return jsonify({'error': 'Authentication required'}), 401
+        if payload.get('role') != 'admin':
+            return jsonify({'error': 'Admin only'}), 403
+        conn = get_main_db()
         try:
-            payload = jwt.decode(token, EXAM_JWT_SECRET, algorithms=['HS256'])
-            if payload.get('role') != 'admin':
-                return jsonify({'error': 'Admin only'}), 403
-            g.exam_user = payload
-        except jwt.InvalidTokenError:
-            return jsonify({'error': 'Invalid token'}), 401
+            with conn.cursor() as cur:
+                cur.execute('SELECT id, email, full_name, role FROM users WHERE id = %s', (payload['sub'],))
+                main_user = cur.fetchone()
+        finally:
+            conn.close()
+        if not main_user:
+            return jsonify({'error': 'User not found'}), 401
+        exam_id = _provision_exam_user(
+            main_user['id'], main_user['email'],
+            main_user['full_name'], main_user['role']
+        )
+        g.exam_user_id = exam_id
+        g.exam_role = 'admin'
+        g.main_user = main_user
         return f(*args, **kwargs)
     return decorated
 
 
-# ── Auth ──────────────────────────────────────────────────────────────────────
+# ── Whoami (replaces separate exam auth) ──────────────────────────────────────
 
-@exam_bp.route('/auth/signup', methods=['POST'])
-def exam_signup():
-    data = request.get_json()
-    full_name = data.get('full_name', '').strip()
-    email = data.get('email', '').strip().lower()
-    phone = data.get('phone', '').strip()
-    password = data.get('password', '')
-    program = data.get('program', '').strip()
-
-    if not all([full_name, email, password, program]):
-        return jsonify({'error': 'All fields required'}), 400
-    if len(password) < 6:
-        return jsonify({'error': 'Password must be at least 6 characters'}), 400
-
-    conn = get_exam_db()
-    try:
-        with conn.cursor() as cur:
-            cur.execute('SELECT id FROM users WHERE email = %s', (email,))
-            if cur.fetchone():
-                return jsonify({'error': 'Email already registered'}), 409
-            pw_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
-            cur.execute(
-                'INSERT INTO users (full_name, email, phone, password_hash, program, role) VALUES (%s,%s,%s,%s,%s,"user")',
-                (full_name, email, phone, pw_hash, program)
-            )
-            conn.commit()
-            user_id = cur.lastrowid
-        token = jwt.encode(
-            {'userId': user_id, 'email': email, 'role': 'user'},
-            EXAM_JWT_SECRET, algorithm='HS256'
-        )
-        return jsonify({'ok': True, 'token': token, 'role': 'user'})
-    finally:
-        conn.close()
-
-
-@exam_bp.route('/auth/login', methods=['POST'])
-def exam_login():
-    data = request.get_json()
-    email = data.get('email', '').strip().lower()
-    password = data.get('password', '')
-    if not email or not password:
-        return jsonify({'error': 'Email and password required'}), 400
-
-    conn = get_exam_db()
-    try:
-        with conn.cursor() as cur:
-            cur.execute('SELECT * FROM users WHERE email = %s', (email,))
-            user = cur.fetchone()
-        if not user:
-            return jsonify({'error': 'Invalid credentials'}), 401
-        if not bcrypt.checkpw(password.encode(), user['password_hash'].encode()):
-            return jsonify({'error': 'Invalid credentials'}), 401
-        token = jwt.encode(
-            {'userId': user['id'], 'email': user['email'], 'role': user['role']},
-            EXAM_JWT_SECRET, algorithm='HS256'
-        )
-        return jsonify({'ok': True, 'token': token, 'role': user['role'],
-                        'full_name': user['full_name']})
-    finally:
-        conn.close()
-
-
-@exam_bp.route('/auth/me', methods=['GET'])
-@exam_token_required
+@exam_bp.route('/me', methods=['GET'])
+@exam_login_required
 def exam_me():
     conn = get_exam_db()
     try:
         with conn.cursor() as cur:
-            cur.execute('SELECT id, full_name, email, phone, program, role, created_at FROM users WHERE id = %s',
-                        (g.exam_user['userId'],))
+            cur.execute(
+                'SELECT id, full_name, email, program, role, created_at FROM users WHERE id = %s',
+                (g.exam_user_id,)
+            )
             user = cur.fetchone()
-        if not user:
-            return jsonify({'error': 'User not found'}), 404
-        if user.get('created_at'):
+        if user and user.get('created_at'):
             user['created_at'] = user['created_at'].isoformat()
         return jsonify(user)
     finally:
@@ -151,9 +157,9 @@ def exam_me():
 # ── Dashboard data ─────────────────────────────────────────────────────────────
 
 @exam_bp.route('/dashboard', methods=['GET'])
-@exam_token_required
+@exam_login_required
 def exam_dashboard():
-    user_id = g.exam_user['userId']
+    user_id = g.exam_user_id
     conn = get_exam_db()
     try:
         with conn.cursor() as cur:
@@ -187,7 +193,8 @@ def exam_dashboard():
             'settings': cfg,
             'attempts': [serialize_attempt(a) for a in attempts],
             'passed_attempt': serialize_attempt(passed_attempt) if passed_attempt else None,
-            'certificate': {'certificate_no': cert['certificate_no'], 'issued_at': cert['issued_at'].isoformat()} if cert else None,
+            'certificate': {'certificate_no': cert['certificate_no'],
+                            'issued_at': cert['issued_at'].isoformat()} if cert else None,
             'can_attempt': can_attempt,
             'attempts_left': max(0, cfg['max_attempts'] - len(attempts)),
         })
@@ -198,11 +205,11 @@ def exam_dashboard():
 # ── Exam flow ──────────────────────────────────────────────────────────────────
 
 @exam_bp.route('/start', methods=['POST'])
-@exam_token_required
+@exam_login_required
 def exam_start():
-    user_id = g.exam_user['userId']
-    if g.exam_user.get('role') != 'user':
-        return jsonify({'error': 'Unauthorized'}), 401
+    user_id = g.exam_user_id
+    if g.exam_role != 'user':
+        return jsonify({'error': 'Admin accounts cannot take the exam'}), 403
 
     conn = get_exam_db()
     try:
@@ -223,7 +230,6 @@ def exam_start():
             if cur.fetchone():
                 return jsonify({'error': 'Already passed'}), 403
 
-            # Pick random questions per level
             question_ids = []
             for level, count in [('basic', 7), ('intermediate', 7), ('advanced', 6)]:
                 cur.execute(
@@ -244,9 +250,9 @@ def exam_start():
 
 
 @exam_bp.route('/questions', methods=['GET'])
-@exam_token_required
+@exam_login_required
 def exam_questions():
-    user_id = g.exam_user['userId']
+    user_id = g.exam_user_id
     attempt_id = request.args.get('attemptId')
     if not attempt_id:
         return jsonify({'error': 'attemptId required'}), 400
@@ -262,9 +268,6 @@ def exam_questions():
                 return jsonify({'error': 'Exam already submitted'}), 410
 
             question_ids = attempt['question_ids'] if isinstance(attempt['question_ids'], list) else json.loads(attempt['question_ids'])
-            if not question_ids:
-                return jsonify({'error': 'No questions'}), 500
-
             fmt = ','.join(['%s'] * len(question_ids))
             cur.execute(
                 f'SELECT id, question, option_a, option_b, option_c, option_d FROM questions WHERE id IN ({fmt})',
@@ -293,9 +296,9 @@ def exam_questions():
 
 
 @exam_bp.route('/save', methods=['POST'])
-@exam_token_required
+@exam_login_required
 def exam_save():
-    user_id = g.exam_user['userId']
+    user_id = g.exam_user_id
     data = request.get_json()
     attempt_id = data.get('attemptId')
     answers = data.get('answers', {})
@@ -303,8 +306,10 @@ def exam_save():
     conn = get_exam_db()
     try:
         with conn.cursor() as cur:
-            cur.execute('SELECT id FROM exam_attempts WHERE id = %s AND user_id = %s AND submitted_at IS NULL',
-                        (attempt_id, user_id))
+            cur.execute(
+                'SELECT id FROM exam_attempts WHERE id = %s AND user_id = %s AND submitted_at IS NULL',
+                (attempt_id, user_id)
+            )
             if not cur.fetchone():
                 return jsonify({'error': 'Not found'}), 404
             cur.execute('UPDATE exam_attempts SET answers = %s WHERE id = %s',
@@ -316,9 +321,9 @@ def exam_save():
 
 
 @exam_bp.route('/submit', methods=['POST'])
-@exam_token_required
+@exam_login_required
 def exam_submit():
-    user_id = g.exam_user['userId']
+    user_id = g.exam_user_id
     data = request.get_json()
     attempt_id = data.get('attemptId')
     answers = data.get('answers', {})
@@ -353,6 +358,7 @@ def exam_submit():
             )
             conn.commit()
 
+            cert_no = None
             if passed:
                 cert_no = 'IM-' + ''.join(random.choices(string.ascii_uppercase + string.digits, k=10))
                 try:
@@ -363,8 +369,6 @@ def exam_submit():
                     conn.commit()
                 except Exception:
                     cert_no = None
-            else:
-                cert_no = None
 
         return jsonify({'score': score, 'percentage': percentage, 'passed': bool(passed),
                         'total': total, 'certificate_no': cert_no})
