@@ -40,6 +40,9 @@ def create_app():
     from .routes import api_bp
     app.register_blueprint(api_bp, url_prefix='/api')
 
+    from .exam_routes import exam_bp
+    app.register_blueprint(exam_bp, url_prefix='/api/exam')
+
     # Simple health check
     @app.route('/')
     def health():

@@ -5,6 +5,8 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
+import DashboardLayout from './pages/DashboardLayout';
+import ExamPortal from './pages/ExamPortal';
 import SignUp from './pages/SignUp';
 import SignIn from './pages/SignIn';
 
@@ -69,9 +71,12 @@ function App() {
           <Box sx={{ flexGrow: 1 }}>
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/signup" element={<SignUp />} />
               <Route path="/signin" element={<SignIn />} />
+              <Route path="/dashboard" element={<DashboardLayout />}>
+                <Route index element={<Dashboard />} />
+                <Route path="exam/*" element={<ExamPortal />} />
+              </Route>
             </Routes>
           </Box>
           <Footer />
