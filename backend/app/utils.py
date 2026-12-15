@@ -29,7 +29,7 @@ def generate_jwt(user_id: int, role: str) -> str:
     algorithm = os.getenv('JWT_ALGORITHM', 'HS256')
     exp_seconds = int(os.getenv('JWT_EXP_DELTA_SECONDS', '3600'))
     payload = {
-        'sub': user_id,
+        'sub': str(user_id),
         'role': role,
         'iat': datetime.utcnow(),
         'exp': datetime.utcnow() + timedelta(seconds=exp_seconds)
@@ -45,7 +45,11 @@ def decode_jwt(token: str):
     secret = _get_jwt_secret()
     algorithm = os.getenv('JWT_ALGORITHM', 'HS256')
     try:
-        payload = jwt.decode(token, secret, algorithms=[algorithm])
+        payload = jwt.decode(token, secret, algorithms=[algorithm],
+                             options={"verify_sub": False})
+        # Normalize sub to int for DB queries
+        if payload.get('sub') is not None:
+            payload['sub'] = int(payload['sub'])
         return payload
-    except (jwt.ExpiredSignatureError, jwt.InvalidTokenError):
+    except Exception:
         return None

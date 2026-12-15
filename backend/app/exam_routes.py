@@ -52,8 +52,11 @@ def _decode_main_token():
     if not secret:
         return None
     try:
-        return jwt.decode(token, secret, algorithms=['HS256'])
-    except jwt.InvalidTokenError:
+        payload = jwt.decode(token, secret, algorithms=['HS256'],
+                             options={"verify_sub": False})
+        payload['sub'] = int(payload['sub'])
+        return payload
+    except Exception:
         return None
 
 
