@@ -14,7 +14,7 @@ const C = {
   surface: 'rgba(255,240,220,0.04)',
 };
 
-export default function ExamDashboard({ onLogout }) {
+export default function ExamDashboard() {
   const { examApi } = useExam();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
@@ -45,10 +45,6 @@ export default function ExamDashboard({ onLogout }) {
           </Box>
           <Typography variant="body2" sx={{ color: C.muted }}>Welcome back, <strong style={{ color: C.goldLight }}>{user.full_name}</strong></Typography>
         </Box>
-        <Button onClick={onLogout} variant="outlined" size="small"
-          sx={{ color: C.muted, borderColor: C.border, textTransform: 'none', '&:hover': { borderColor: C.gold, color: C.gold } }}>
-          Log Out
-        </Button>
       </Box>
 
       {/* Certificate banner */}
