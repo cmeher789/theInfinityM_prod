@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import logoMark from '../resourses/logo-mark.png';
 import { useParams } from 'react-router-dom';
 import { Box, Typography, Card, Button, CircularProgress, Alert, Chip } from '@mui/material';
 import VerifiedIcon from '@mui/icons-material/Verified';
@@ -35,9 +36,9 @@ export default function ExamVerify() {
       <Card sx={{ maxWidth: 520, width: '100%', background: C.surface, border: `1px solid ${C.border}`, borderRadius: '20px', p: { xs: 3, md: 5 }, textAlign: 'center' }}>
 
         {/* Logo mark */}
-        <Box sx={{ width: 56, height: 56, borderRadius: '14px', background: 'rgba(212,151,74,0.12)', border: `1px solid rgba(212,151,74,0.3)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.6rem', color: C.gold, fontFamily: 'Georgia, serif', mx: 'auto', mb: 2 }}>∞</Box>
+        <Box component="img" src={logoMark} alt="The Infinity M" sx={{ display: 'block', width: 150, height: 'auto', mx: 'auto', mb: 2.5 }} />
         <Typography variant="caption" sx={{ color: C.muted, textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700 }}>Certificate Verification</Typography>
-        <Typography variant="h6" sx={{ color: C.goldLight, fontWeight: 800, mt: 0.5, mb: 3 }}>Infinity M</Typography>
+        <Box sx={{ mb: 3 }} />
 
         {err && (
           <Box>
@@ -53,7 +54,7 @@ export default function ExamVerify() {
           <Box>
             <VerifiedIcon sx={{ color: '#80c99a', fontSize: 56, mb: 1 }} />
             <Typography variant="h6" sx={{ color: '#80c99a', fontWeight: 800, mb: 0.5 }}>Certificate Verified</Typography>
-            <Typography sx={{ color: C.muted, fontSize: '0.85rem', mb: 3 }}>This certificate is authentic and was issued by Infinity M.</Typography>
+            <Typography sx={{ color: C.muted, fontSize: '0.85rem', mb: 3 }}>This certificate is authentic and was issued by The Infinity M.</Typography>
 
             <Box sx={{ background: 'rgba(255,240,220,0.04)', border: `1px solid ${C.border}`, borderRadius: '14px', p: 3, textAlign: 'left', mb: 3 }}>
               <Row label="Certificate No" value={cert.certificate_no} highlight />

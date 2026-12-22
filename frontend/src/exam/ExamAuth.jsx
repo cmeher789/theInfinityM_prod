@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import logoSymbol from '../resourses/logo-symbol.png';
 import { Box, Typography, TextField, Button, Tabs, Tab, Alert, CircularProgress } from '@mui/material';
 import axios from 'axios';
 import { useExam } from './ExamContext';
@@ -66,14 +67,9 @@ export default function ExamAuth({ onSuccess }) {
     <Box sx={{ maxWidth: 420, mx: 'auto', mt: 4 }}>
       <Box sx={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: '16px', p: 4 }}>
         <Box sx={{ textAlign: 'center', mb: 3 }}>
-          <Box sx={{
-            width: 48, height: 48, borderRadius: '12px', mx: 'auto', mb: 1.5,
-            background: 'rgba(212,151,74,0.15)', border: `1px solid rgba(212,151,74,0.3)`,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '1.6rem', color: C.gold, fontFamily: 'Georgia, serif',
-          }}>∞</Box>
+          <Box component="img" src={logoSymbol} alt="The Infinity M logo" sx={{ display: 'block', height: 36, width: 'auto', mx: 'auto', mb: 1.5 }} />
           <Typography variant="h6" sx={{ color: C.text, fontWeight: 700 }}>Exam Portal</Typography>
-          <Typography variant="caption" sx={{ color: C.muted }}>Infinity M Certification</Typography>
+          <Typography variant="caption" sx={{ color: C.muted }}>The Infinity M Certification</Typography>
         </Box>
 
         <Tabs

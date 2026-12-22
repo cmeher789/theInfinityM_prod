@@ -6,11 +6,9 @@ import {
   Grid,
   Card,
   CardContent,
-  CardActions,
   Button,
   Chip,
   TextField,
-  InputAdornment,
   Skeleton,
   Fade,
   Rating,
@@ -19,9 +17,6 @@ import {
   CircularProgress,
   Avatar
 } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import LanguageIcon from '@mui/icons-material/Language';
-import TouchAppIcon from '@mui/icons-material/TouchApp';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import SendIcon from '@mui/icons-material/Send';
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
@@ -32,14 +27,9 @@ import StarIcon from '@mui/icons-material/Star';
 import axios from 'axios';
 import logoVideo from '../resourses/logo assembel.mp4';
 import logoImg from '../resourses/logo.jpeg';
+import QuickAccessCards from '../components/QuickAccessCards';
 
 export default function Home() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [categories, setCategories] = useState(['All']);
-  
   // State to track if video has ended
   const [videoEnded, setVideoEnded] = useState(false);
   
@@ -58,20 +48,6 @@ export default function Home() {
   // Toast / notification state
   const [toast, setToast] = useState({ open: false, message: '', severity: 'success' });
 
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      const { data } = await axios.get('/api/products');
-      setProducts(data);
-      const cats = ['All', ...new Set(data.map(p => p.category).filter(Boolean))];
-      setCategories(cats);
-    } catch (err) {
-      console.error('Failed to fetch products', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const fetchFeedbacks = async () => {
     try {
       setFeedbackLoading(true);
@@ -85,20 +61,8 @@ export default function Home() {
   };
 
   useEffect(() => {
-    fetchProducts();
     fetchFeedbacks();
   }, []);
-
-  const handleProductClick = async (productId, websiteUrl) => {
-    try {
-      await axios.post(`/api/products/${productId}/click`);
-      window.open(websiteUrl, '_blank', 'noopener,noreferrer');
-      fetchProducts();
-    } catch (err) {
-      console.error('Failed to record click', err);
-      window.open(websiteUrl, '_blank', 'noopener,noreferrer');
-    }
-  };
 
   const handleScrollToExplore = () => {
     exploreSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -159,13 +123,6 @@ export default function Home() {
       setSubmittingFeedback(false);
     }
   };
-
-  const filteredProducts = products.filter(p => {
-    const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase()) || 
-                          p.description.toLowerCase().includes(search.toLowerCase());
-    const matchesCategory = selectedCategory === 'All' || p.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
 
   return (
     <Box sx={{ background: '#0b0f19', minHeight: '100vh', color: '#f1f5f9' }}>
@@ -327,170 +284,13 @@ export default function Home() {
         </Fade>
       </Box>
 
-      {/* Directory Section */}
+      {/* Quick Access Section (replaces the inline product directory) */}
       <Box id="products-directory" ref={exploreSectionRef} sx={{ py: 10, background: '#0b0f19' }}>
         <Container maxWidth="lg">
-          <Typography variant="h4" sx={{ fontWeight: 800, mb: 4, fontFamily: '"Outfit", sans-serif' }}>
-            Product Directory
-          </Typography>
-
-          {/* Filter and Search controls */}
-          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 3, mb: 6, justifyContent: 'space-between', alignItems: 'center' }}>
-            {/* Categories */}
-            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-              {categories.map(cat => (
-                <Chip
-                  key={cat}
-                  label={cat}
-                  clickable
-                  onClick={() => setSelectedCategory(cat)}
-                  sx={{
-                    backgroundColor: selectedCategory === cat ? '#38bdf8' : '#1e293b',
-                    color: selectedCategory === cat ? '#0f172a' : '#94a3b8',
-                    fontWeight: 600,
-                    fontSize: '0.9rem',
-                    py: 2,
-                    px: 1.5,
-                    '&:hover': {
-                      backgroundColor: selectedCategory === cat ? '#0284c7' : '#334155',
-                    }
-                  }}
-                />
-              ))}
-            </Box>
-
-            {/* Search bar */}
-            <TextField
-              placeholder="Search products..."
-              variant="outlined"
-              size="small"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon sx={{ color: '#94a3b8' }} />
-                  </InputAdornment>
-                ),
-                sx: {
-                  backgroundColor: '#1e293b',
-                  color: '#f1f5f9',
-                  borderRadius: '8px',
-                  width: { xs: '100%', md: '300px' },
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#334155',
-                  },
-                  '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#475569',
-                  },
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#38bdf8',
-                  }
-                }
-              }}
-            />
-          </Box>
-
-          {/* Product Cards */}
-          {loading ? (
-            <Grid container spacing={4}>
-              {[1, 2, 3].map(i => (
-                <Grid item xs={12} sm={6} md={4} key={i}>
-                  <Card sx={{ height: '100%', backgroundColor: '#1e293b', borderRadius: '12px', border: '1px solid #334155' }}>
-                    <CardContent>
-                      <Skeleton variant="text" sx={{ bgcolor: '#334155', width: '60%', height: 30, mb: 1 }} />
-                      <Skeleton variant="rectangular" sx={{ bgcolor: '#334155', height: 120, mb: 2, borderRadius: '8px' }} />
-                      <Skeleton variant="text" sx={{ bgcolor: '#334155', height: 20 }} />
-                      <Skeleton variant="text" sx={{ bgcolor: '#334155', width: '80%', height: 20 }} />
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-          ) : filteredProducts.length === 0 ? (
-            <Box sx={{ textAlign: 'center', py: 8 }}>
-              <Typography variant="h5" sx={{ color: '#64748b', mb: 1 }}>No products found</Typography>
-              <Typography sx={{ color: '#475569' }}>Try modifying your filter or search query</Typography>
-            </Box>
-          ) : (
-            <Grid container spacing={4}>
-              {filteredProducts.map(product => (
-                <Grid item xs={12} sm={6} md={4} key={product.id}>
-                  <Card
-                    sx={{
-                      height: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      backgroundColor: '#1e293b',
-                      borderRadius: '16px',
-                      border: '1px solid #334155',
-                      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-                      '&:hover': {
-                        transform: 'translateY(-6px)',
-                        borderColor: '#38bdf8',
-                        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-                      }
-                    }}
-                  >
-                    <CardContent sx={{ flexGrow: 1 }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                        <Chip
-                          label={product.category || 'General'}
-                          size="small"
-                          sx={{ backgroundColor: 'rgba(56, 189, 248, 0.1)', color: '#38bdf8', fontWeight: 600 }}
-                        />
-                        {product.price && (
-                          <Typography variant="h6" sx={{ color: '#10b981', fontWeight: 700 }}>
-                            ${product.price}
-                          </Typography>
-                        )}
-                      </Box>
-                      <Typography variant="h5" component="h3" sx={{ fontWeight: 700, mb: 1.5, color: '#f8fafc' }}>
-                        {product.name}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: '#94a3b8', mb: 3, minHeight: '4.5em', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}>
-                        {product.description || 'No description provided.'}
-                      </Typography>
-                      
-                      {product.image_url && (
-                        <Box
-                          component="img"
-                          src={product.image_url}
-                          alt={product.name}
-                          sx={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '8px', mb: 2 }}
-                        />
-                      )}
-                    </CardContent>
-                    <CardActions sx={{ p: 2, pt: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#64748b' }}>
-                        <TouchAppIcon fontSize="small" />
-                        <Typography variant="caption" sx={{ fontWeight: 600 }}>{product.click_count || 0} clicks</Typography>
-                      </Box>
-                      <Button
-                        variant="contained"
-                        startIcon={<LanguageIcon />}
-                        onClick={() => handleProductClick(product.id, product.website_url)}
-                        sx={{
-                          background: 'linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)',
-                          textTransform: 'none',
-                          borderRadius: '8px',
-                          fontWeight: 600,
-                          '&:hover': {
-                            background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                          }
-                        }}
-                      >
-                        Visit Website
-                      </Button>
-                    </CardActions>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-          )}
+          <QuickAccessCards />
         </Container>
       </Box>
+
 
       {/* User Feedback Section */}
       <Box id="feedback-section" sx={{ py: 10, background: '#090d16', borderTop: '1px solid #111827' }}>

@@ -7,6 +7,8 @@ import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import DashboardLayout from './pages/DashboardLayout';
 import ExamPortal from './pages/ExamPortal';
+import ProductList from './pages/ProductList';
+import ScrollToTop from './components/ScrollToTop';
 import ExamVerify from './pages/ExamVerify';
 import SignUp from './pages/SignUp';
 import SignIn from './pages/SignIn';
@@ -34,8 +36,9 @@ const darkTheme = createTheme({
 function App() {
   return (
     <ThemeProvider theme={darkTheme}>
-      <CssBaseline />
+  then contact de    <CssBaseline />
       <Router>
+        <ScrollToTop />
         <Routes>
           {/* Public certificate verify — no header/footer chrome */}
           <Route path="/verify/:certNo" element={<ExamVerify />} />
@@ -49,6 +52,7 @@ function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/signup" element={<SignUp />} />
                   <Route path="/signin" element={<SignIn />} />
+                  <Route path="/products" element={<ProductList />} />
                   <Route path="/dashboard" element={<DashboardLayout />}>
                     <Route index element={<Dashboard />} />
                     <Route path="exam/*" element={<ExamPortal />} />

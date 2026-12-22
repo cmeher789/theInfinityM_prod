@@ -1077,7 +1077,7 @@ def _generate_cert_pdf(full_name, program, score, percentage, cert_no, issued_at
     c.setFillColor(CREAM)
     para1 = (
         f'This is to certify that  {full_name},  having been enrolled in the  {program}  internship '
-        'program at Infinity M — AI Market Intelligence, has successfully completed all prescribed requirements '
+        'program at The Infinity M — AI Market Intelligence, has successfully completed all prescribed requirements '
         'and fulfilled the objectives of the program with commendable proficiency and professional conduct.'
     )
     _wrap_text(c, para1, ML, Y, TW, 9.5, CREAM, {full_name: GOLD2, program: GOLD2})
@@ -1162,8 +1162,8 @@ def _generate_cert_pdf(full_name, program, score, percentage, cert_no, issued_at
     c.drawString(sig2_x, Y - 8, 'Co-Founder & CTO')
     c.setFillColor(GOLD3)
     c.setFont('Helvetica', 6)
-    c.drawString(sig1_x, Y - 18, 'Infinity M — AI Market Intelligence')
-    c.drawString(sig2_x, Y - 18, 'Infinity M — AI Market Intelligence')
+    c.drawString(sig1_x, Y - 18, 'The Infinity M — AI Market Intelligence')
+    c.drawString(sig2_x, Y - 18, 'The Infinity M — AI Market Intelligence')
 
     # QR code in footer
     verify_url = f'{base_url}/verify/{cert_no}'

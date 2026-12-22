@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import logoSymbol from '../resourses/logo-symbol.png';
 import { Box, Typography, Button, Grid, Card, Chip, CircularProgress, Alert, Divider, LinearProgress } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -40,7 +41,7 @@ export default function ExamDashboard() {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4, flexWrap: 'wrap', gap: 2 }}>
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-            <Box sx={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(212,151,74,0.15)', border: '1px solid rgba(212,151,74,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem', color: C.gold, fontFamily: 'Georgia, serif' }}>∞</Box>
+            <Box component="img" src={logoSymbol} alt="The Infinity M logo" sx={{ height: 28, width: 'auto' }} />
             <Typography variant="h5" sx={{ color: C.text, fontWeight: 800 }}>Exam Portal</Typography>
           </Box>
           <Typography variant="body2" sx={{ color: C.muted }}>Welcome back, <strong style={{ color: C.goldLight }}>{user.full_name}</strong></Typography>

@@ -6,6 +6,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import LoginIcon from '@mui/icons-material/Login';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import HomeIcon from '@mui/icons-material/Home';
+import logoSymbol from '../resourses/logo-symbol.png';
 
 export default function Header() {
   const navigate = useNavigate();
@@ -19,29 +20,45 @@ export default function Header() {
   return (
     <AppBar position="sticky" sx={{ background: 'linear-gradient(90deg, #0f172a 0%, #1e293b 100%)', boxShadow: '0 4px 20px rgba(0,0,0,0.4)' }}>
       <Container maxWidth="xl">
-        <Toolbar disableGutters>
-          <Typography
-            variant="h5"
-            noWrap
+        <Toolbar
+          disableGutters
+          sx={{
+            // Keep button labels on one line; on phones drop the icons to save width.
+            '& .MuiButton-root': { whiteSpace: 'nowrap', minWidth: 0, px: { xs: 1, sm: 2 } },
+            '& .MuiButton-startIcon': { display: { xs: 'none', sm: 'inherit' } },
+          }}
+        >
+          <Box
             component={RouterLink}
             to="/"
-            sx={{
-              mr: 2,
-              display: 'flex',
-              fontFamily: '"Outfit", "Inter", sans-serif',
-              fontWeight: 800,
-              letterSpacing: '.15rem',
-              color: '#38bdf8',
-              textDecoration: 'none',
-              background: 'linear-gradient(45deg, #00f2fe 0%, #4facfe 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
+            aria-label="The Infinity M — home"
+            sx={{ mr: 2, display: 'flex', alignItems: 'center', gap: 1.5, textDecoration: 'none', flexShrink: 0 }}
           >
-            The Infinity M
-          </Typography>
+            <Box component="img" src={logoSymbol} alt="" sx={{ height: { xs: 22, sm: 28 }, width: 'auto', display: 'block' }} />
+            <Typography
+              noWrap
+              component="span"
+              sx={{
+                display: { xs: 'none', sm: 'block' },
+                fontFamily: '"Outfit", "Inter", sans-serif',
+                fontWeight: 600,
+                fontSize: '1.15rem',
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
+                lineHeight: 1,
+                color: '#d7dbe0',
+                // Chrome/silver finish matching the logo lettering.
+                background: 'linear-gradient(180deg, #ffffff 0%, #dfe3e8 40%, #9aa1ab 58%, #e4e7eb 100%)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+              }}
+            >
+              The Infinity M
+            </Typography>
+          </Box>
 
-          <Box sx={{ flexGrow: 1, display: 'flex', gap: 1, ml: 4 }}>
+          <Box sx={{ flexGrow: 1, display: 'flex', gap: 1, ml: { xs: 1, md: 4 } }}>
             <Button
               component={RouterLink}
               to="/"
