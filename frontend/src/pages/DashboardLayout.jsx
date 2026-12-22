@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Typography, Divider, IconButton, useMediaQuery, useTheme } from '@mui/material';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import SpaceDashboardIcon from '@mui/icons-material/SpaceDashboard';
 import SchoolIcon from '@mui/icons-material/School';
+import AssignmentIcon from '@mui/icons-material/Assignment';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 
 const DRAWER_WIDTH = 240;
 
-const NAV_ITEMS = [
-  { label: 'Dashboard', icon: <SpaceDashboardIcon />, path: '/dashboard' },
-  { label: 'Exam Portal', icon: <SchoolIcon />, path: '/dashboard/exam' },
-];
+function parseJwt(token) {
+  try { return JSON.parse(atob(token.split('.')[1])); } catch { return null; }
+}
 
 export default function DashboardLayout() {
   const navigate = useNavigate();
@@ -19,9 +20,24 @@ export default function DashboardLayout() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const user = token ? parseJwt(token) : null;
+    setIsAdmin(user?.role === 'admin');
+  }, []);
+
+  const NAV_ITEMS = [
+    { label: 'Dashboard', icon: <SpaceDashboardIcon />, path: '/dashboard' },
+    { label: 'Exam Portal', icon: <SchoolIcon />, path: '/dashboard/exam' },
+    { label: 'Internship Tasks', icon: <AssignmentIcon />, path: '/dashboard/exam/internships' },
+    ...(isAdmin ? [{ label: 'Admin Panel', icon: <AdminPanelSettingsIcon />, path: '/dashboard/exam/admin' }] : []),
+  ];
 
   const isActive = (path) => {
     if (path === '/dashboard') return location.pathname === '/dashboard';
+    if (path === '/dashboard/exam') return location.pathname === '/dashboard/exam';
     return location.pathname.startsWith(path);
   };
 
@@ -51,15 +67,10 @@ export default function DashboardLayout() {
             key={item.path}
             onClick={() => { navigate(item.path); if (isMobile) setMobileOpen(false); }}
             sx={{
-              borderRadius: '10px',
-              mb: 0.5,
-              px: 2,
-              py: 1.2,
+              borderRadius: '10px', mb: 0.5, px: 2, py: 1.2,
               backgroundColor: isActive(item.path) ? 'rgba(56,189,248,0.1)' : 'transparent',
               border: isActive(item.path) ? '1px solid rgba(56,189,248,0.2)' : '1px solid transparent',
-              '&:hover': {
-                backgroundColor: isActive(item.path) ? 'rgba(56,189,248,0.12)' : 'rgba(255,255,255,0.04)',
-              },
+              '&:hover': { backgroundColor: isActive(item.path) ? 'rgba(56,189,248,0.12)' : 'rgba(255,255,255,0.04)' },
             }}
           >
             <ListItemIcon sx={{ minWidth: 36, color: isActive(item.path) ? '#38bdf8' : '#64748b' }}>
@@ -67,11 +78,7 @@ export default function DashboardLayout() {
             </ListItemIcon>
             <ListItemText
               primary={item.label}
-              primaryTypographyProps={{
-                fontSize: '0.875rem',
-                fontWeight: isActive(item.path) ? 700 : 500,
-                color: isActive(item.path) ? '#38bdf8' : '#94a3b8',
-              }}
+              primaryTypographyProps={{ fontSize: '0.875rem', fontWeight: isActive(item.path) ? 700 : 500, color: isActive(item.path) ? '#38bdf8' : '#94a3b8' }}
             />
           </ListItemButton>
         ))}
@@ -88,7 +95,6 @@ export default function DashboardLayout() {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', backgroundColor: '#0b0f19' }}>
-      {/* Mobile toggle */}
       {isMobile && (
         <IconButton
           onClick={() => setMobileOpen(true)}
@@ -98,46 +104,18 @@ export default function DashboardLayout() {
         </IconButton>
       )}
 
-      {/* Sidebar — desktop */}
       {!isMobile && (
-        <Drawer
-          variant="permanent"
-          sx={{
-            width: DRAWER_WIDTH,
-            flexShrink: 0,
-            '& .MuiDrawer-paper': {
-              width: DRAWER_WIDTH,
-              boxSizing: 'border-box',
-              borderRight: '1px solid #1e293b',
-              backgroundColor: '#0f172a',
-              top: '64px',
-              height: 'calc(100% - 64px)',
-            },
-          }}
-        >
+        <Drawer variant="permanent" sx={{ width: DRAWER_WIDTH, flexShrink: 0, '& .MuiDrawer-paper': { width: DRAWER_WIDTH, boxSizing: 'border-box', borderRight: '1px solid #1e293b', backgroundColor: '#0f172a', top: '64px', height: 'calc(100% - 64px)' } }}>
           {drawerContent}
         </Drawer>
       )}
 
-      {/* Sidebar — mobile */}
       {isMobile && (
-        <Drawer
-          variant="temporary"
-          open={mobileOpen}
-          onClose={() => setMobileOpen(false)}
-          sx={{
-            '& .MuiDrawer-paper': {
-              width: DRAWER_WIDTH,
-              backgroundColor: '#0f172a',
-              top: '64px',
-            },
-          }}
-        >
+        <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} sx={{ '& .MuiDrawer-paper': { width: DRAWER_WIDTH, backgroundColor: '#0f172a', top: '64px' } }}>
           {drawerContent}
         </Drawer>
       )}
 
-      {/* Main content */}
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
         <Outlet />
       </Box>

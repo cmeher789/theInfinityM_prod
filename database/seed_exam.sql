@@ -129,3 +129,45 @@ INSERT INTO questions (question, option_a, option_b, option_c, option_d, correct
 ('What is XSS (Cross-Site Scripting)?','A CSS animation technique','Injecting malicious scripts into web pages viewed by others','A type of SQL injection','A React rendering optimisation','B','advanced',1),
 ('Which React hook stores a mutable value that does not trigger re-render?','useState','useEffect','useRef','useMemo','C','advanced',1),
 ('What does an httpOnly cookie prevent?','Server from reading the cookie','JavaScript from reading the cookie','The browser from storing the cookie','HTTPS connections','B','advanced',1);
+
+-- ── Certificates (extended) ───────────────────────────────────────────────
+ALTER TABLE certificates
+  ADD COLUMN IF NOT EXISTS status      ENUM('pending','approved','rejected') DEFAULT 'approved',
+  ADD COLUMN IF NOT EXISTS approved_at DATETIME,
+  ADD COLUMN IF NOT EXISTS admin_note  TEXT;
+
+-- ── Internship tasks ──────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS internship_tasks (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    title        VARCHAR(255) NOT NULL,
+    description  TEXT,
+    instructions TEXT,
+    resources    TEXT,
+    deadline     DATE,
+    assigned_to  VARCHAR(50) DEFAULT 'all',
+    is_active    TINYINT(1)  DEFAULT 1,
+    created_at   DATETIME    DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS task_assignments (
+    id      INT AUTO_INCREMENT PRIMARY KEY,
+    task_id INT NOT NULL,
+    user_id INT NOT NULL,
+    UNIQUE KEY uq_task_user (task_id, user_id),
+    FOREIGN KEY (task_id) REFERENCES internship_tasks(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id)            ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS task_submissions (
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    task_id          INT NOT NULL,
+    user_id          INT NOT NULL,
+    submission_text  TEXT,
+    submission_url   VARCHAR(500),
+    status           ENUM('pending','approved','needs_revision','rejected') DEFAULT 'pending',
+    admin_feedback   TEXT,
+    reviewed_at      DATETIME,
+    submitted_at     DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (task_id) REFERENCES internship_tasks(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);

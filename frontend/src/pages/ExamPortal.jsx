@@ -5,27 +5,32 @@ import { ExamProvider, useExam } from '../exam/ExamContext';
 import ExamDashboard from '../exam/ExamDashboard';
 import ExamTake from '../exam/ExamTake';
 import ExamResult from '../exam/ExamResult';
+import ExamAdmin from '../exam/ExamAdmin';
+import ExamInternships from '../exam/ExamInternships';
+
+const C = { gold: '#d4974a' };
 
 function ExamPortalInner() {
   const { examApi } = useExam();
   const navigate = useNavigate();
-  const [status, setStatus] = useState('checking'); // checking | ok | unauth
+  const [status, setStatus] = useState('checking');
+  const [userRole, setUserRole] = useState('user');
 
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) { setStatus('unauth'); return; }
     examApi({ method: 'GET', url: '/api/exam/me' })
-      .then(() => setStatus('ok'))
-      .catch((err) => {
+      .then(r => { setUserRole(r.data?.role || 'user'); setStatus('ok'); })
+      .catch(err => {
         if (err.response?.status === 401) setStatus('unauth');
-        else setStatus('ok'); // allow through for other errors
+        else setStatus('ok');
       });
   }, [examApi]);
 
   if (status === 'checking') {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', pt: 8 }}>
-        <CircularProgress sx={{ color: '#d4974a' }} />
+        <CircularProgress sx={{ color: C.gold }} />
       </Box>
     );
   }
@@ -46,9 +51,11 @@ function ExamPortalInner() {
 
   return (
     <Routes>
-      <Route index element={<ExamDashboard />} />
+      <Route index element={userRole === 'admin' ? <ExamAdmin /> : <ExamDashboard />} />
+      <Route path="admin" element={<ExamAdmin />} />
       <Route path="take" element={<ExamTake />} />
       <Route path="result" element={<ExamResult />} />
+      <Route path="internships" element={<ExamInternships />} />
     </Routes>
   );
 }

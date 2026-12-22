@@ -1,4 +1,4 @@
-# Logs
+﻿# Logs
 logs
 *.log
 npm-debug.log*
@@ -38,9 +38,16 @@ __pycache__/
 # Frontend build output
 frontend/dist/
 
+# Exam portal build output & secrets
+exam-portal/.next/
+exam-portal/.env.local
+exam-portal/node_modules/
+exam-portal/tsconfig.tsbuildinfo
+
 # SSH keys - never commit
 gitkey
 gitkey.pub
 *.pem
 id_rsa*
 id_ed25519*
+

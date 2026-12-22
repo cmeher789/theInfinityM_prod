@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Box, Typography, Button, CircularProgress } from '@mui/material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import DownloadIcon from '@mui/icons-material/Download';
+import { useExam } from './ExamContext';
 
 const C = {
   gold: '#d4974a', goldLight: '#f0c07a',
@@ -14,12 +16,32 @@ const C = {
 
 export default function ExamResult() {
   const navigate = useNavigate();
+  const { examApi } = useExam();
   const [params] = useSearchParams();
+  const [downloading, setDownloading] = useState(false);
+
   const score = Number(params.get('score') || 0);
   const total = Number(params.get('total') || 20);
   const passed = params.get('passed') === 'true';
   const cert = params.get('cert');
   const percentage = ((score / total) * 100).toFixed(1);
+
+  const downloadCert = async () => {
+    setDownloading(true);
+    try {
+      const r = await examApi({ method: 'GET', url: `/api/exam/certificate/download/${cert}`, responseType: 'blob' });
+      const url = URL.createObjectURL(new Blob([r.data], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `certificate-${cert}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert('Download failed. Please try again from the dashboard.');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <Box sx={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 3 }}>
@@ -65,6 +87,12 @@ export default function ExamResult() {
             sx={{ background: `linear-gradient(135deg, ${C.gold}, #b8761e)`, color: '#1a0e00', fontWeight: 700, borderRadius: '10px', textTransform: 'none', '&:hover': { background: `linear-gradient(135deg, ${C.goldLight}, ${C.gold})` } }}>
             Back to Dashboard
           </Button>
+          {passed && cert && (
+            <Button onClick={downloadCert} disabled={downloading} startIcon={<DownloadIcon />} variant="outlined"
+              sx={{ color: C.gold, borderColor: 'rgba(212,151,74,0.4)', borderRadius: '10px', textTransform: 'none', fontWeight: 700, '&:hover': { borderColor: C.gold, background: 'rgba(212,151,74,0.08)' } }}>
+              {downloading ? 'Downloading...' : 'Download Certificate'}
+            </Button>
+          )}
         </Box>
       </Box>
     </Box>
