@@ -13,53 +13,48 @@ import pymysql
 import pymysql.cursors
 from flask import Blueprint, request, jsonify, g, Response
 from dotenv import load_dotenv
+from sqlalchemy.engine import make_url
+
+from .utils import decode_jwt
 
 load_dotenv()
 
 exam_bp = Blueprint('exam', __name__)
 
-EXAM_DB = {
-    'host': 'localhost',
-    'user': os.getenv('DB_USER', 'root'),
-    'password': os.getenv('DB_PASSWORD', 'Password#5'),
-    'database': 'infinitym_exam',
-    'charset': 'utf8mb4',
-    'cursorclass': pymysql.cursors.DictCursor,
-}
 
-MAIN_DB = {
-    'host': 'localhost',
-    'user': os.getenv('DB_USER', 'root'),
-    'password': os.getenv('DB_PASSWORD', 'Password#5'),
-    'database': 'infinity',
-    'charset': 'utf8mb4',
-    'cursorclass': pymysql.cursors.DictCursor,
-}
+def _db_config(db_name_env, default_db=None):
+    """Build pymysql settings from DATABASE_URL (the same one the main app uses).
+
+    Credentials come only from the environment; there is no hardcoded fallback.
+    DB_HOST / DB_PORT / DB_USER / DB_PASSWORD override the URL when set.
+    """
+    url = make_url(os.environ['DATABASE_URL']) if os.getenv('DATABASE_URL') else None
+    return {
+        'host': os.getenv('DB_HOST') or (url.host if url else None) or 'localhost',
+        'port': int(os.getenv('DB_PORT') or (url.port if url and url.port else 3306)),
+        'user': os.getenv('DB_USER') or (url.username if url else None),
+        'password': os.getenv('DB_PASSWORD') or (url.password if url else None) or '',
+        'database': os.getenv(db_name_env) or default_db or (url.database if url else None),
+        'charset': 'utf8mb4',
+        'cursorclass': pymysql.cursors.DictCursor,
+    }
 
 
 def get_exam_db():
-    return pymysql.connect(**EXAM_DB)
+    return pymysql.connect(**_db_config('EXAM_DB_NAME', 'infinitym_exam'))
 
 
 def get_main_db():
-    return pymysql.connect(**MAIN_DB)
+    # Main DB defaults to the database named in DATABASE_URL.
+    return pymysql.connect(**_db_config('MAIN_DB_NAME'))
 
 
 def _decode_main_token():
+    """Verify the main-site JWT with the same secret the login route signs with."""
     auth = request.headers.get('Authorization', '')
     if not auth.startswith('Bearer '):
         return None
-    token = auth.split(' ', 1)[1]
-    secret = os.getenv('SECRET_KEY') or os.getenv('JWT_SECRET')
-    if not secret:
-        return None
-    try:
-        payload = jwt.decode(token, secret, algorithms=['HS256'],
-                             options={"verify_sub": False})
-        payload['sub'] = int(payload['sub'])
-        return payload
-    except Exception:
-        return None
+    return decode_jwt(auth.split(' ', 1)[1])
 
 
 def _provision_exam_user(main_user_id, email, full_name, role):
