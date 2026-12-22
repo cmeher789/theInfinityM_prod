@@ -1,4 +1,6 @@
 import React from 'react';
+import { TermsAndConditions, PrivacyPolicy, RefundPolicy, ShippingPolicy } from './pages/legal/Policies';
+import { AboutUs, ContactUs, Pricing } from './pages/legal/CompanyPages';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Box, ThemeProvider, createTheme, CssBaseline } from '@mui/material';
 import Header from './components/Header';
@@ -36,7 +38,7 @@ const darkTheme = createTheme({
 function App() {
   return (
     <ThemeProvider theme={darkTheme}>
-  then contact de    <CssBaseline />
+      <CssBaseline />
       <Router>
         <ScrollToTop />
         <Routes>
@@ -53,6 +55,13 @@ function App() {
                   <Route path="/signup" element={<SignUp />} />
                   <Route path="/signin" element={<SignIn />} />
                   <Route path="/products" element={<ProductList />} />
+                  <Route path="/about" element={<AboutUs />} />
+                  <Route path="/contact" element={<ContactUs />} />
+                  <Route path="/pricing" element={<Pricing />} />
+                  <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+                  <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                  <Route path="/refund-policy" element={<RefundPolicy />} />
+                  <Route path="/shipping-policy" element={<ShippingPolicy />} />
                   <Route path="/dashboard" element={<DashboardLayout />}>
                     <Route index element={<Dashboard />} />
                     <Route path="exam/*" element={<ExamPortal />} />
